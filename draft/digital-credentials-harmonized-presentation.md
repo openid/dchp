@@ -391,6 +391,80 @@ A credential format definition shall specify:
 
 A credential format definition extends the `$FormatExtensions` and `$CredentialData` CDDL sockets defined in [CDDL Definitions](#cddl-definitions) with the types it defines for `format_extensions` and `data`.
 
+# Processing Rules {#processing-rules}
+
+## Request Generation by the Verifier
+
+### Request Construction
+
+To be completed: credential queries, scenario sets, encoding of the request.
+
+### Encryption Context
+
+To be completed: keys and nonce for response encryption, including a new nonce for each request.
+
+### Request Signing
+
+To be completed: signature over the request payload and the transaction transcript (see [Transaction Transcript](#transaction-transcript)).
+
+## Request Processing by the Wallet
+
+### Request Validation
+
+To be completed: structure of the request, encryption context, unknown or reserved keys.
+
+### Verifier Authentication
+
+To be completed: validation of the verifier authentication signature, including the reconstruction of the transaction transcript (see [Transaction Transcript](#transaction-transcript)).
+
+### Credential Matching
+
+To be completed: credential type, element paths, element logic. How the credential type is matched is specified in each credential format definition (see [Credential Formats](#credential-formats)).
+
+### Scenario Resolution
+
+To be completed: scenario sets, user choice and consent.
+
+### Error Handling
+
+To be completed: when a request is rejected, and what is returned.
+
+## Response Generation by the Wallet
+
+### Transcript Construction
+
+To be completed: construction of the transaction transcript for each returned credential (see [Transaction Transcript](#transaction-transcript)).
+
+### Credential Presentation
+
+To be completed: returned data elements, transaction data (`credential_auth_data`), cryptographic binding as specified in the credential format definitions, mapping of credentials to queries.
+
+### Response Encryption
+
+To be completed: encryption per encryption context, multi-key routing.
+
+## Response Processing by the Verifier
+
+### Response Decryption
+
+To be completed: selection of the encryption context, decryption.
+
+### Response Validation
+
+To be completed: structure of the response, mapping of responses to queries.
+
+### Transcript Reconstruction and Session Binding
+
+To be completed: reconstruction of the transaction transcript and binding of the response to the session (see [Transaction Transcript](#transaction-transcript)).
+
+### Credential Validation
+
+To be completed: validation per credential format, as specified in the credential format definitions (see [Credential Formats](#credential-formats)); transaction data; issuer authorization; a note on credential status (revocation, suspension).
+
+### Error Handling
+
+To be completed.
+
 # CDDL Definitions {#cddl-definitions}
 
 > CBOR data definitions use [CDDL (RFC 8610)](https://www.rfc-editor.org/rfc/rfc8610).
@@ -805,6 +879,7 @@ The technology described in this specification was made available from contribut
 
    -00
 
+   * add processing rules section outline
    * add Security Considerations placeholder and Notices appendix
    * make credential_type an array
    * initial working draft
