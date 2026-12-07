@@ -184,9 +184,11 @@ The content of `format_extensions` is defined by the credential format definitio
 
 | Field | Key | Type | Presence | Description |
 |---|---|---|---|---|
-| `path` | `1` | `[ + tstr ]` | M | Path to the element of the credential. How the path maps onto the credential is defined by the credential format definition, see [Credential Formats](#credential-formats) |
+| `path` | `1` | `Path` | M | Path to the element of the credential. How the path maps onto the credential is defined by the credential format definition, see [Credential Formats](#credential-formats) |
 | `value_match` | `2` | `any` | O | Expected value for matching/filtering |
 | `intent_to_retain` | `3` | `bool` | M | Indicates if the verifier intends to store this element |
+
+A `Path` is a non-empty array of path elements. Each path element is a text string, an integer, `null`, a boolean or a byte string. The credential format definition says which of these types can be used and what they select. If a `path` contains a path element that the credential format does not allow, the data element is treated as not contained in the credential.
 
 ### ElementLogic — Conjunctive Normal Form
 
@@ -380,7 +382,7 @@ A credential format definition shall specify:
 
 1. the value of the credential format identifier (`credential_format`);
 2. the content of the entries of the credential types field (`credential_types`);
-3. the meaning of the `path` element of a `DataElementDef`, and how it relates to specific fields in the credential and in the response;
+3. which path element types can be used in the `path` of a `DataElementDef`, and how the `path` maps to fields in the credential and in the response;
 4. how value matching (`value_match`) is performed;
 5. how the issuer identifier request (`issuer_identifiers`) applies;
 6. any format-specific extensions (`format_extensions`), for example cryptographic algorithm values;
@@ -487,11 +489,14 @@ IssuerIdentifiers = {
 ElementRef = int
 
 DataElementDef = {
-  path:               1 => [ + tstr ],
+  path:               1 => Path,
   ? value_match:      2 => any,
   intent_to_retain:   3 => bool,
   * int => any                    ; RFU extensions
 }
+
+; Permitted path element types are defined by each credential format definition
+Path = [ + (tstr / int / null / bool / bstr) ]
 
 ; Conjunctive Normal Form (CNF): AND of OR of AND
 ElementLogic = [ + OrGroup ]    ; Level 1 (AND): All OrGroups shall be satisfied
@@ -630,10 +635,11 @@ Each entry of `credential_types` contains an mdoc `DocType` (e.g., `org.iso.1801
 
 ## Path
 
-The `path` of a `DataElementDef` has exactly two elements: the `NameSpace` and the `DataElementIdentifier` of the requested data element, in that order, e.g., `["org.iso.18013.5.1", "family_name"]`. In the response, the requested data element is returned under that namespace in the `Document`, either as an `IssuerSignedItem` in `IssuerNameSpaces` or in `DeviceSignedItems` in `DeviceNameSpaces`, as defined in ISO/IEC 18013-5. Which of the two is used is determined by the wallet, subject to the `KeyAuthorizations` granted by the issuing authority in the MSO; the verifier validates this as part of mdoc authentication, as defined in ISO/IEC 18013-5. Where the definition of a data element specifies that a request for it may be answered with a different data element (e.g., the `age_over_NN` age attestations defined in ISO/IEC 18013-5 and ISO/IEC TS 23220-2), the wallet may return that data element instead, as specified in that definition.
+The `path` of a `DataElementDef` has exactly two elements, both text strings: the `NameSpace` and the `DataElementIdentifier` of the requested data element, in that order, e.g., `["org.iso.18013.5.1", "family_name"]`. In the response, the requested data element is returned under that namespace in the `Document`, either as an `IssuerSignedItem` in `IssuerNameSpaces` or in `DeviceSignedItems` in `DeviceNameSpaces`, as defined in ISO/IEC 18013-5. Which of the two is used is determined by the wallet, subject to the `KeyAuthorizations` granted by the issuing authority in the MSO. The verifier checks this as part of mdoc authentication, as defined in ISO/IEC 18013-5. Where the definition of a data element specifies that a request for it may be answered with a different data element (e.g., the `age_over_NN` age attestations defined in ISO/IEC 18013-5 and ISO/IEC TS 23220-2), the wallet may return that data element instead, as specified in that definition.
 
 ```cddl
-; An mdoc DataElementDef.path is [ NameSpace, DataElementIdentifier ]
+; An mdoc DataElementDef.path is an MdocPath
+MdocPath              = [ NameSpace, DataElementIdentifier ]
 NameSpace             = tstr   ; as defined in ISO/IEC 18013-5
 DataElementIdentifier = tstr   ; as defined in ISO/IEC 18013-5
 ```
@@ -715,9 +721,19 @@ Each entry of `credential_types` contains a value of the `vct` claim of an SD-JW
 
 ## Path
 
-To be completed, aligning with the claims path pointer used by OpenID4VP and ISO/IEC 18013-5; tracked in [issue #52](https://github.com/openid/dchp/issues/52).
+The `path` of a `DataElementDef` points to one or more claims in the payload of the SD-JWT VC. The payload is the JSON object that results from processing all Disclosures, as defined in SD-JWT. Each path element shall be a text string, `null` or a non-negative integer.
 
-In the response, the requested claim is returned by including the Disclosures needed to reveal it, together with those of any selectively disclosable parent objects.
+The wallet starts with the payload as the only selected value and then goes through the path elements in order:
+
+1. A text string selects the member with that name in each selected object. Objects without that member are dropped.
+2. `null` selects all elements of a selected array.
+3. A non-negative integer selects the element at that index in a selected array, counting from 0. Arrays without that index are dropped.
+
+If a path element cannot be applied to every selected value, for example a text string when one of them is an array, or if nothing is selected at the end, the SD-JWT VC is treated as not containing the data element.
+
+For example, `["address", "street_address"]` selects the `street_address` member of the `address` claim, `["nationalities", 1]` selects the second element of the `nationalities` claim (an array), and `["degrees", null, "type"]` selects the `type` member of every element of the `degrees` array.
+
+In the response, the wallet includes the Disclosures needed to reveal each selected claim, plus those of any objects and array elements that contain it. If the `path` selects more than one claim, the data element is only provided if all of them are returned.
 
 ## Value Matching
 
