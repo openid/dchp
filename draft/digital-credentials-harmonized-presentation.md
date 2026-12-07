@@ -79,7 +79,7 @@ IETF RFC 7515, *JSON Web Signature (JWS)*, <https://www.rfc-editor.org/rfc/rfc75
 
 IETF RFC 9901, *Selective Disclosure for JSON Web Tokens*, <https://www.rfc-editor.org/rfc/rfc9901>
 
-IETF draft-ietf-oauth-sd-jwt-vc, *SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)*, <https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/>
+IETF draft-ietf-oauth-sd-jwt-vc-28, *SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)*, <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-28>
 
 To be completed.
 
