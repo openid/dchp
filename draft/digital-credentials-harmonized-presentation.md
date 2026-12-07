@@ -707,7 +707,7 @@ The exact derivation of the `SessionTranscript` from the `WalletTransactionTrans
 
 # SD-JWT VC Credential Format {#annex-sd-jwt-vc}
 
-This annex defines how the protocol specified in this document is used with SD-JWT VCs as defined in draft-ietf-oauth-sd-jwt-vc (SD-JWT VC), which builds on RFC 9901 (SD-JWT). It does not redefine the format: the structures referred to in this annex (Issuer-signed JWT, Disclosure, Key Binding JWT (KB-JWT), and the `vct`, `iss` and `cnf` claims) are defined in those documents; the `x5c` JOSE header is defined in RFC 7515 (JWS).
+This annex defines how the protocol specified in this document is used with SD-JWT VCs as defined in draft-ietf-oauth-sd-jwt-vc (SD-JWT VC), which builds on RFC 9901 (SD-JWT). It does not redefine the format: the structures referred to in this annex (Issuer-signed JWT, Disclosure, Key Binding JWT (KB-JWT), and the `vct`, `aka_vcts`, `iss` and `cnf` claims) are defined in those documents; the `x5c` JOSE header is defined in RFC 7515 (JWS).
 
 ## Credential Format Identifier
 
@@ -715,9 +715,11 @@ The `credential_format` value for SD-JWT VCs is `dc+sd-jwt`.
 
 ## Credential Type
 
-Each entry of `credential_types` contains a value of the `vct` claim of an SD-JWT VC. A `CredentialQuery` matches SD-JWT VCs whose `vct` claim is identical to one of the requested values, compared as text strings; the comparison is case-sensitive.
+Each entry of `credential_types` contains a type of an SD-JWT VC, as used in the `vct` and `aka_vcts` claims. A `CredentialQuery` matches an SD-JWT VC if one of the requested values is identical to the value of its `vct` claim or to one of the values of its `aka_vcts` claim, compared as text strings; the comparison is case-sensitive.
 
-> **Editor's note:** Whether a `CredentialQuery` also matches SD-JWT VCs whose type inherits from the requested `vct` (as OpenID4VP permits for `vct_values`, following the inheritance logic of SD-JWT VC) has not been decided; tracked in [issue #53](https://github.com/openid/dchp/issues/53).
+The wallet and the verifier shall determine whether an SD-JWT VC is of a requested type from its `vct` and `aka_vcts` claims only.
+
+> **Note:** Type Metadata does not establish further types. An SD-JWT VC whose type extends a requested type through the `extends` property matches only if the requested type is listed in its `aka_vcts` claim.
 
 ## Path
 
@@ -805,6 +807,7 @@ The technology described in this specification was made available from contribut
 
    -00
 
+   * SD-JWT VC: match credential types on vct and aka_vcts
    * add Security Considerations placeholder and Notices appendix
    * make credential_type an array
    * initial working draft
