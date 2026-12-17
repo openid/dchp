@@ -230,7 +230,7 @@ The request defines a primary `encryption_context` and optionally additional con
 
 ## Algorithm
 
-For non-post-quantum-cryptography (non-PQC) operations, **HPKE** is mandated, potentially based on [draft-ietf-cose-hpke](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke/).
+**HPKE** is mandated for interoperability, potentially based on [draft-ietf-cose-hpke](https://datatracker.ietf.org/doc/draft-ietf-cose-hpke/); other options will be considered if they emerge. Because post-quantum algorithms are typically defined for use with HPKE, the use of HPKE in principle allows post-quantum algorithms to be supported.
 
 
 # Verifier Authentication
