@@ -815,6 +815,7 @@ The technology described in this specification was made available from contribut
 
 -00
 
+* Allow pathin query to address array elements
 * fix inconsistencies between CDDL/prose text
 * add Security Considerations placeholder and Notices appendix
 * make credential_type an array
