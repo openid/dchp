@@ -102,7 +102,6 @@ To be completed.
 | M | Mandatory |
 | C | Conditional |
 | O | Optional |
-To be completed.
 
 # CBOR Encoding {#cbor-encoding}
 
